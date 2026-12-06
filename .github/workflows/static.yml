@@ -21,7 +21,14 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Extract and check the site
         run: |
-          unzip -q cranium-github-pages.zip -d site
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          with ZipFile('cranium-github-pages.zip') as archive:
+              for item in archive.infolist():
+                  item.filename = item.filename.replace(chr(92), '/')
+                  archive.extract(item, Path('site'))
+          PY
           test -s site/index.html
           test -s site/skull.glb
       - uses: actions/upload-pages-artifact@v3
